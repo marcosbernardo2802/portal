@@ -424,7 +424,7 @@
                     </a>
                     ` : ''}
                 </div>
-                <iframe id="tool-iframe" src="${t.url}" onload="syncIframeTheme(this)" class="${iframeClass}" allow="clipboard-read; clipboard-write" scrolling="${isApi ? 'auto' : 'no'}"></iframe>
+                <iframe id="tool-iframe" src="${t.url}" onload="syncIframeTheme(this)" class="${iframeClass}" allow="clipboard-read; clipboard-write; downloads" scrolling="${isApi ? 'auto' : 'no'}"></iframe>
             `;
             
             if (!isApi) {
