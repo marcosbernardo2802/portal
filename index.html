@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-pt">
+<html lang="pt-BR">
 <head>
     <meta charset="UTF-8">
     <title>Portal Crônicas Estelares.</title>
@@ -10,27 +10,18 @@
     <meta name="author" content="Crônicas Estelares">
 
     <!-- FAVICON -->
-    <link rel="icon" href="https://raw.githubusercontent.com/marcosbernardo2802/portal/main/images/favicon.png" type="image/png">
+    <link rel="icon" href="./images/favicon.png" type="image/png">
 
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
-            darkMode: 'class',
             theme: {
                 extend: {
                     fontFamily: {
                         sans: ['Inter', 'sans-serif'],
                     },
                     colors: {
-                        darkBg: '#131314',
-                        darkSurface: '#1e1e20',
-                        darkText: '#e3e3e3',
-                        darkTextMuted: '#c4c7c5',
-                        lightBg: '#ffffff',
-                        lightSurface: '#f0f4f9',
-                        lightText: '#1f1f1f',
-                        lightTextMuted: '#444746',
                         accent: '#00f2fe',
                         apiAccent: '#a855f7',
                     }
@@ -71,6 +62,19 @@
         .bg-surface { background-color: var(--surface-color); transition: background-color 0.3s; }
         .hover-surface:hover { background-color: var(--surface-hover); }
         .border-custom { border-color: var(--border-color); transition: border-color 0.3s; }
+        .text-muted { color: var(--text-muted); }
+        .sidebar-item-active { background-color: var(--surface-hover); color: var(--text-main); font-weight: 600; box-shadow: inset 3px 0 0 #00f2fe; }
+        .sidebar-item-active-api { box-shadow: inset 3px 0 0 #a855f7; }
+        .home-nebula-glow {
+            background:
+                radial-gradient(circle at 15% 10%, rgba(168, 85, 247, 0.14), transparent 45%),
+                radial-gradient(circle at 85% 20%, rgba(0, 242, 254, 0.12), transparent 45%);
+        }
+        .light-theme .home-nebula-glow {
+            background:
+                radial-gradient(circle at 15% 10%, rgba(168, 85, 247, 0.08), transparent 45%),
+                radial-gradient(circle at 85% 20%, rgba(37, 99, 235, 0.08), transparent 45%);
+        }
 
         /* Barra de Rolagem Estelar */
         ::-webkit-scrollbar { width: 10px; height: 10px; }
@@ -89,7 +93,15 @@
         #mobile-overlay.active { display: block; }
         #sidebar.active { transform: translateX(0); }
         @media (min-width: 768px) {
-            #sidebar.desktop-collapsed { margin-left: -18rem; }
+            #sidebar.desktop-collapsed { width: 4.5rem; }
+            #sidebar.desktop-collapsed .sidebar-label,
+            #sidebar.desktop-collapsed .sidebar-section-title { display: none; }
+            #sidebar.desktop-collapsed .sidebar-home-wrap { padding-left: 0.75rem; padding-right: 0.75rem; }
+            #sidebar.desktop-collapsed .sidebar-home-btn { justify-content: center; padding-left: 0; padding-right: 0; }
+            #sidebar.desktop-collapsed nav a { justify-content: center; padding-left: 0; padding-right: 0; }
+            #sidebar.desktop-collapsed .sidebar-footer { justify-content: center; padding-left: 0; padding-right: 0; }
+            #sidebar.desktop-collapsed .sidebar-item-active { box-shadow: 0 0 0 1px rgba(0, 242, 254, 0.55); }
+            #sidebar.desktop-collapsed .sidebar-item-active-api { box-shadow: 0 0 0 1px rgba(168, 85, 247, 0.65); }
         }
 
         /* --- ANIMAÇÃO: ROLAGEM VERTICAL INFINITA DA NEBULOSA --- */
@@ -108,7 +120,7 @@
             content: '';
             position: absolute;
             top: 0; left: 0; right: 0; bottom: 0;
-            background-image: url('https://images.pexels.com/photos/1169754/pexels-photo-1169754.jpeg');
+            background-image: url('./images/header-bg.webp');
             background-size: cover;
             background-repeat: repeat;
             opacity: 0.85; 
@@ -117,12 +129,6 @@
             animation: scrollSpaceVertical 60s linear infinite; 
         }
 
-        /* Mantém brilho e visibilidade */
-        .light-theme .header-animated-bg::before {
-            opacity: 0.85;
-        }
-
-        .light-theme .header-animated-bg .text-white-force,
         .light-theme .header-animated-bg button svg:not(.theme-icon) {
             color: #ffffff !important;
         }
@@ -145,6 +151,33 @@
         /* Animação de entrada */
         @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
         .animate-fade-in { animation: fadeIn 0.4s ease-out forwards; }
+
+        /* Etiqueta IA: Único tracinho de luz percorrendo o chip e repetindo após 0.5s */
+        @keyframes chipEnergyFlow {
+            0% {
+                stroke-dashoffset: 14;
+                opacity: 0;
+            }
+            6% {
+                opacity: 1;
+            }
+            60% {
+                opacity: 1;
+            }
+            66.6% {
+                stroke-dashoffset: -100;
+                opacity: 0;
+            }
+            100% {
+                stroke-dashoffset: -100;
+                opacity: 0;
+            }
+        }
+        .ia-chip-energy {
+            stroke-dasharray: 14 100;
+            animation: chipEnergyFlow 1.5s linear infinite;
+            filter: drop-shadow(0 0 3px rgba(216, 180, 254, 0.9));
+        }
     </style>
 </head>
 <body class="font-sans h-screen flex flex-col overflow-hidden antialiased">
@@ -153,17 +186,17 @@
     <header class="header-animated-bg w-full h-14 border-b border-custom flex items-center justify-between px-4 z-50 flex-shrink-0 shadow-lg">
         
         <div class="flex items-center gap-2 relative z-10">
-            <button class="p-2 -ml-2 rounded-full hover:bg-white/10 text-white transition-colors" onclick="toggleSidebar()">
+            <button type="button" aria-label="Alternar menu lateral" class="p-2 -ml-2 rounded-full hover:bg-white/10 text-white transition-colors" onclick="toggleSidebar()">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
             </button>
-            <div class="flex items-center gap-3 cursor-pointer ml-1" onclick="renderHome()">
-                <img src="https://raw.githubusercontent.com/marcosbernardo2802/portal/main/images/favicon.png" alt="Logo" class="w-7 h-7 rounded-full border border-white/20">
+            <button type="button" class="flex items-center gap-3 cursor-pointer ml-1 text-left" onclick="renderHome()">
+                <img src="./images/favicon.png" alt="Logo Portal Crônicas Estelares" class="w-7 h-7 object-contain">
                 <span class="font-bold text-base md:text-lg tracking-wide title-gradient">Portal Crônicas Estelares.</span>
-            </div>
+            </button>
         </div>
         
         <!-- Alternador de Tema -->
-        <button id="theme-toggle" class="relative z-10 p-2 rounded-full bg-black/30 backdrop-blur-md hover:bg-black/50 border border-white/10 transition-transform hover:scale-105">
+        <button type="button" id="theme-toggle" aria-label="Alternar tema claro ou escuro" class="relative z-10 p-2 rounded-full bg-black/30 backdrop-blur-md hover:bg-black/50 border border-white/10 transition-transform hover:scale-105">
             <svg id="icon-moon" class="w-4 h-4 text-accent theme-icon" fill="currentColor" viewBox="0 0 24 24"><path d="M21.64,13.14C20.97,13.14 20.3,13.42 19.82,13.9C19.34,14.38 19.06,15.05 19.06,15.72C19.06,16.39 19.34,17.06 19.82,17.54C20.3,18.02 20.97,18.3 21.64,18.3C22.31,18.3 22.98,18.02 23.46,17.54C23.94,17.06 24.22,16.39 24.22,15.72C24.22,15.05 23.94,14.38 23.46,13.9C22.98,13.42 22.31,13.14 21.64,13.14Z M12,2A10,10 0 0,0 2,12A10,10 0 0,0 12,22C15.93,22 19.33,19.79 20.94,16.63C17.9,17.56 14.62,16.4 12.5,13.82C10.38,11.24 10.45,7.87 12.68,5.3C11.39,4.28 9.81,3.75 8.12,4.05C5.91,4.5 4.05,6.17 3.34,8.36C2.63,10.55 3.19,12.94 4.83,14.57C6.47,16.21 8.85,16.78 11.05,16.07C11.33,16 11.62,15.95 11.9,15.9C11.53,15.33 11.25,14.68 11.09,14C10.23,10.82 11.7,7.5 14.5,5.8C15.45,5.23 16.5,4.96 17.55,5C17.84,2.92 15.15,2 12,2Z"/></svg>
             <svg id="icon-sun" class="w-4 h-4 text-orange-400 theme-icon" fill="currentColor" viewBox="0 0 24 24"><path d="M12,9A3,3 0 0,0 9,12A3,3 0 0,0 12,15A3,3 0 0,0 15,12A3,3 0 0,0 12,9M12,17A5,5 0 0,1 7,12A5,5 0 0,1 12,7A5,5 0 0,1 17,12A5,5 0 0,1 12,17M12,4.5V2.5H11V4.5H12M18.6,6.5L19.8,5.3L18.4,3.9L17.2,5.1L18.6,6.5M20.5,11H22.5V12H20.5V11M17.2,18.9L18.4,20.1L19.8,18.7L18.6,17.5L17.2,18.9M12,20.5V22.5H13V20.5H12M5.4,17.5L4.2,18.7L2.8,17.3L4,16.1L5.4,17.5M3.5,12H1.5V11H3.5V12M6.8,5.1L5.6,3.9L4.2,5.3L5.4,6.5L6.8,5.1Z"/></svg>
         </button>
@@ -174,17 +207,17 @@
         <div id="mobile-overlay" class="fixed inset-0 bg-black/60 z-30 hidden md:hidden" onclick="toggleSidebar()"></div>
 
         <!-- MENU LATERAL -->
-        <aside id="sidebar" class="bg-[var(--bg-color)] w-72 flex-shrink-0 h-full flex flex-col fixed md:relative z-40 transform -translate-x-full md:translate-x-0 transition-all duration-300 border-r border-custom pt-4 shadow-2xl">
-            <div class="px-4 mb-4">
-                <button onclick="renderHome()" class="flex items-center gap-2 bg-surface hover-surface border border-custom px-4 py-3 rounded-xl w-full text-sm font-semibold transition-all">
-                    <svg class="w-5 h-5 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
-                    Painel da Nave-Mãe
+        <aside id="sidebar" class="bg-[var(--bg-color)] w-72 flex-shrink-0 h-full flex flex-col fixed md:relative z-40 transform -translate-x-full md:translate-x-0 transition-all duration-300 border-r border-custom pt-4 shadow-2xl overflow-x-hidden">
+            <div class="px-4 mb-4 sidebar-home-wrap">
+                <button type="button" onclick="renderHome()" title="Painel da Nave-Mãe" class="sidebar-home-btn flex items-center gap-2 bg-surface hover-surface border border-custom px-4 py-3 rounded-xl w-full text-sm font-semibold transition-all">
+                    <svg class="w-5 h-5 flex-shrink-0 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+                    <span class="sidebar-label truncate">Painel da Nave-Mãe</span>
                 </button>
             </div>
 
             <div class="flex-1 overflow-y-auto px-3 space-y-4">
                 <div>
-                    <p class="px-3 text-[10px] font-bold text-apiAccent uppercase tracking-widest mb-2 flex items-center gap-1.5">
+                    <p class="sidebar-section-title px-3 text-[10px] font-bold text-apiAccent uppercase tracking-widest mb-2 flex items-center gap-1.5">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
                         Módulos de IA
                     </p>
@@ -195,7 +228,7 @@
                 <div class="mx-3 border-t border-custom opacity-80"></div>
 
                 <div>
-                    <p class="px-3 text-[10px] font-bold text-muted uppercase tracking-widest mb-2">Módulos Padrão</p>
+                    <p class="sidebar-section-title px-3 text-[10px] font-bold text-muted uppercase tracking-widest mb-2">Módulos Padrão</p>
                     <nav class="space-y-1" id="tool-list-standard"></nav>
                 </div>
 
@@ -203,41 +236,41 @@
                 <div class="mx-3 border-t border-custom opacity-80"></div>
 
                 <div>
-                    <p class="px-3 text-[10px] font-bold text-muted uppercase tracking-widest mb-2">Comunidade</p>
+                    <p class="sidebar-section-title px-3 text-[10px] font-bold text-muted uppercase tracking-widest mb-2">Comunidade</p>
                     <nav class="space-y-1">
-                        <a href="https://www.youtube.com/@CronicasEstelaress" target="_blank" class="flex items-center gap-3 px-3 py-2.5 rounded-xl hover-surface text-sm text-muted hover:text-[var(--text-main)] transition-all">
-                            <svg class="w-4 h-4 text-red-500" fill="currentColor" viewBox="0 0 24 24"><path d="M19.615 3.184c-3.604-.246-11.631-.245-15.23 0-3.897.266-4.356 2.62-4.385 8.816.029 6.185.484 8.549 4.385 8.816 3.6.245 11.626.246 15.23 0 3.897-.266 4.356-2.62 4.385-8.816-.029-6.185-.484-8.549-4.385-8.816zm-10.615 12.816v-8l8 3.993-8 4.007z"/></svg>
-                            YouTube
+                        <a href="https://www.youtube.com/@CronicasEstelaress" target="_blank" rel="noopener noreferrer" title="YouTube" class="flex items-center gap-3 px-3 py-2.5 rounded-xl hover-surface text-sm text-muted hover:text-[var(--text-main)] transition-all">
+                            <svg class="w-4 h-4 flex-shrink-0 text-red-500" fill="currentColor" viewBox="0 0 24 24"><path d="M19.615 3.184c-3.604-.246-11.631-.245-15.23 0-3.897.266-4.356 2.62-4.385 8.816.029 6.185.484 8.549 4.385 8.816 3.6.245 11.626.246 15.23 0 3.897-.266 4.356-2.62 4.385-8.816-.029-6.185-.484-8.549-4.385-8.816zm-10.615 12.816v-8l8 3.993-8 4.007z"/></svg>
+                            <span class="sidebar-label truncate">YouTube</span>
                         </a>
-                        <a href="https://www.youtube.com/channel/UCSI73DwupK9w8SLPESX1DNw/join" target="_blank" class="flex items-center gap-3 px-3 py-2.5 rounded-xl hover-surface text-sm text-muted hover:text-[var(--text-main)] transition-all" title="Torne-se um Oficial Graduado (Tenente/Comandante)">
-                            <svg class="w-4 h-4 text-purple-500" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/></svg>
-                            Seja Membro
+                        <a href="https://www.youtube.com/channel/UCSI73DwupK9w8SLPESX1DNw/join" target="_blank" rel="noopener noreferrer" title="Seja Membro — Torne-se um Oficial Graduado (Tenente/Comandante)" class="flex items-center gap-3 px-3 py-2.5 rounded-xl hover-surface text-sm text-muted hover:text-[var(--text-main)] transition-all">
+                            <svg class="w-4 h-4 flex-shrink-0 text-purple-500" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z"/></svg>
+                            <span class="sidebar-label truncate">Seja Membro</span>
                         </a>
-                        <a onclick="handleToolClick(event, 'apoio')" class="cursor-pointer flex items-center gap-3 px-3 py-2.5 rounded-xl hover-surface text-sm text-muted hover:text-[var(--text-main)] transition-all">
-                            <svg class="w-4 h-4 text-accent" fill="currentColor" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
-                            Apoio ao Projeto
+                        <a href="#" data-tool-id="apoio" onclick="handleToolClick(event, 'apoio')" title="Apoio ao Projeto" class="cursor-pointer flex items-center gap-3 px-3 py-2.5 rounded-xl hover-surface text-sm text-muted hover:text-[var(--text-main)] transition-all">
+                            <svg class="w-4 h-4 flex-shrink-0 text-accent" fill="currentColor" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+                            <span class="sidebar-label truncate">Apoio ao Projeto</span>
                         </a>
-                        <a onclick="handleToolClick(event, 'protagonista')" class="cursor-pointer flex items-center gap-3 px-3 py-2.5 rounded-xl hover-surface text-sm text-muted hover:text-[var(--text-main)] transition-all">
-                            <svg class="w-4 h-4 text-yellow-500" fill="currentColor" viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>
-                            Seja um Protagonista
+                        <a href="#" data-tool-id="protagonista" onclick="handleToolClick(event, 'protagonista')" title="Seja um Protagonista" class="cursor-pointer flex items-center gap-3 px-3 py-2.5 rounded-xl hover-surface text-sm text-muted hover:text-[var(--text-main)] transition-all">
+                            <svg class="w-4 h-4 flex-shrink-0 text-yellow-500" fill="currentColor" viewBox="0 0 24 24"><path d="M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z"/></svg>
+                            <span class="sidebar-label truncate">Seja um Protagonista</span>
                         </a>
                         <!-- NOVA PÁGINA ADICIONADA: ENVIAR HISTÓRIA -->
-                        <a onclick="handleToolClick(event, 'enviar-historia')" class="cursor-pointer flex items-center gap-3 px-3 py-2.5 rounded-xl hover-surface text-sm text-muted hover:text-[var(--text-main)] transition-all">
-                            <svg class="w-4 h-4 text-blue-500" fill="currentColor" viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
-                            Enviar História
+                        <a href="#" data-tool-id="enviar-historia" onclick="handleToolClick(event, 'enviar-historia')" title="Enviar História" class="cursor-pointer flex items-center gap-3 px-3 py-2.5 rounded-xl hover-surface text-sm text-muted hover:text-[var(--text-main)] transition-all">
+                            <svg class="w-4 h-4 flex-shrink-0 text-blue-500" fill="currentColor" viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+                            <span class="sidebar-label truncate">Enviar História</span>
                         </a>
                         <!-- ======================================= -->
                         <!-- LINK DE CONTATO ATUALIZADO (Abre como Ferramenta/Página Interna) -->
-                        <a onclick="handleToolClick(event, 'contato')" class="cursor-pointer flex items-center gap-3 px-3 py-2.5 rounded-xl hover-surface text-sm text-muted hover:text-[var(--text-main)] transition-all" title="Contato Geral">
-                            <svg class="w-4 h-4 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
-                            Contato
+                        <a href="#" data-tool-id="contato" onclick="handleToolClick(event, 'contato')" title="Contato" class="cursor-pointer flex items-center gap-3 px-3 py-2.5 rounded-xl hover-surface text-sm text-muted hover:text-[var(--text-main)] transition-all">
+                            <svg class="w-4 h-4 flex-shrink-0 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
+                            <span class="sidebar-label truncate">Contato</span>
                         </a>
                     </nav>
                 </div>
             </div>
 
-            <div class="p-4 border-t border-custom text-[10px] text-muted flex items-center gap-2">
-                <span class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span> Sistemas Online
+            <div class="sidebar-footer p-4 border-t border-custom text-[10px] text-muted flex items-center gap-2" title="Sistemas Online">
+                <span class="w-2 h-2 flex-shrink-0 rounded-full bg-green-500 animate-pulse"></span> <span class="sidebar-label truncate">Sistemas Online</span>
             </div>
         </aside>
 
@@ -259,14 +292,14 @@
             { id: 'expansor-ideias', category: 'api', title: 'Expansor de Ideias (IA)', icon: 'M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z', url: 'https://expansor-de-ideias.vercel.app/', desc: 'Transforme ideias e descrições simples em prompts super detalhados para geração de imagem e vídeo.' },
             { id: 'conversor-imagem', category: 'standard', title: 'Conversor de Imagem', icon: 'M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4', url: 'https://conversor-de-imagem.vercel.app/', desc: 'Converta os formatos das suas imagens com rapidez e praticidade.' },
             { id: 'srt', category: 'standard', title: 'Conversor SRT', icon: 'M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z', url: 'https://conversor-srt-topaz.vercel.app/', desc: 'Transforme roteiros em legendas SRT sincronizadas, otimizadas para narração no CapCut.' },
-            { id: 'visualizador-html', category: 'standard', title: 'Visualizador HTML', icon: 'M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4', url: 'https://visualizador-html.vercel.app/', desc: 'Visualize e teste os seus códigos HTML, CSS e JS em tempo real.' },
+            { id: 'visualizador-html', category: 'standard', title: 'Visualizador HTML', icon: 'M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4', url: 'https://visualizador-html.vercel.app/', desc: 'Visualize e teste seus códigos HTML, CSS e JS em tempo real.' },
             { id: 'silencio', category: 'standard', title: 'Remover Silêncio', icon: 'M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z', url: 'https://removedor-silencio.vercel.app/', desc: 'Elimine vácuos e silêncios de áudios para uma edição mais dinâmica.' },
             { id: 'gmail', category: 'standard', title: 'Variador de Gmail', icon: 'M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z', url: 'https://variador-de-gmail.vercel.app/', desc: 'Gere centenas de endereços alternativos a partir de um único e-mail.' }
         ];
 
         const extraPages = {
             'apoio': { title: 'Apoio ao Projeto', icon: 'M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z', url: 'https://page-doacao.vercel.app/', desc: 'Ajude-nos a evoluir a tecnologia. Apoio via PIX para o novo PC.' },
-            'protagonista': { title: 'Seja um Protagonista', icon: 'M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z', url: 'https://regras-cronicas-estelares.vercel.app', desc: 'Participa nas histórias do canal.' },
+            'protagonista': { title: 'Seja um Protagonista', icon: 'M14 2H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c1.1 0 2-.9 2-2V8l-6-6zm2 16H8v-2h8v2zm0-4H8v-2h8v2zm-3-5V3.5L18.5 9H13z', url: 'https://regras-cronicas-estelares.vercel.app', desc: 'Participe das histórias do canal.' },
             // ADICIONADO: Nova página de envio de histórias vinculada ao menu lateral
             'enviar-historia': { title: 'Enviar História', icon: 'M2.01 21L23 12 2.01 3 2 10l15 2-15 2z', url: 'https://formulario-de-historias.vercel.app/', desc: 'Envie sua história para ser narrada no canal.' },
             // ADICIONADO: Link de contato redirecionado e embutido no painel
@@ -310,83 +343,204 @@
         const listStandard = document.getElementById('tool-list-standard');
         const listApi = document.getElementById('tool-list-api');
         
+        const allowedOrigins = new Set([
+            ...tools.map(t => new URL(t.url).origin),
+            ...Object.values(extraPages).map(p => new URL(p.url).origin)
+        ]);
+
+        function setActiveSidebarItem(id) {
+            const item = tools.find(x => x.id === id) || extraPages[id];
+            const isApi = item?.category === 'api';
+            document.querySelectorAll('#sidebar [data-tool-id]').forEach(el => {
+                const active = el.dataset.toolId === id;
+                el.classList.toggle('sidebar-item-active', active);
+                el.classList.toggle('sidebar-item-active-api', active && isApi);
+            });
+        }
+
         tools.forEach(t => {
             const a = document.createElement('a');
+            a.href = '#';
+            a.dataset.toolId = t.id;
             a.className = 'cursor-pointer w-full flex items-center gap-3 px-3 py-2.5 rounded-xl hover-surface text-sm text-muted hover:text-[var(--text-main)] transition-all';
+            a.title = t.title;
             
             if (t.category === 'api') {
-                a.innerHTML = `<svg class="w-4 h-4 flex-shrink-0 text-apiAccent" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="${t.icon}"></path></svg> <span class="truncate">${t.title}</span>`;
+                a.innerHTML = `<svg class="w-4 h-4 flex-shrink-0 text-apiAccent" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="${t.icon}"></path></svg> <span class="sidebar-label truncate">${t.title}</span>`;
                 listApi.appendChild(a);
             } else {
-                a.innerHTML = `<svg class="w-4 h-4 flex-shrink-0 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="${t.icon}"></path></svg> <span class="truncate">${t.title}</span>`;
+                a.innerHTML = `<svg class="w-4 h-4 flex-shrink-0 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="${t.icon}"></path></svg> <span class="sidebar-label truncate">${t.title}</span>`;
                 listStandard.appendChild(a);
             }
             
             a.onclick = (e) => handleToolClick(e, t.id);
         });
 
-        function renderHome() {
-            const scrollArea = document.getElementById('scroll-area');
-            scrollArea.className = 'flex-1 overflow-y-auto pb-20 pt-6 px-4 scroll-smooth';
-            
-            const footer = document.getElementById('footer');
-            if(footer) footer.style.display = 'block';
+        let homeFilter = 'all';
+        let homeQuery = '';
 
-            const apiTools = tools.filter(t => t.category === 'api');
-            const standardTools = tools.filter(t => t.category === 'standard');
+        function renderCard(t) {
+            const isApi = t.category === 'api';
+            const borderClass = isApi ? 'border-apiAccent/40 shadow-[0_0_15px_rgba(168,85,247,0.15)]' : 'border-accent/40 shadow-[0_0_15px_rgba(0,242,254,0.15)]';
+            const gradientClass = isApi ? 'from-apiAccent/5' : 'from-accent/5';
+            const iconColorClass = isApi ? 'text-apiAccent' : 'text-accent';
+            const badgeHtml = isApi
+                ? `<span class="inline-flex items-center justify-center text-apiAccent" title="Módulo com Inteligência Artificial">
+                        <svg class="w-8 h-8" viewBox="0 0 32 32" fill="none">
+                            <!-- Pinos do chip -->
+                            <path d="M11 2v4M16 2v4M21 2v4M11 26v4M16 26v4M21 26v4M2 11h4M2 16h4M2 21h4M26 11h4M26 16h4M26 21h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" opacity="0.7"/>
+                            <!-- Corpo base do chip -->
+                            <rect x="6" y="6" width="20" height="20" rx="3.5" fill="currentColor" fill-opacity="0.12" stroke="currentColor" stroke-width="1.4" opacity="0.45"/>
+                            <!-- Único tracinho de luz percorrendo o chip -->
+                            <rect class="ia-chip-energy" pathLength="100" x="6" y="6" width="20" height="20" rx="3.5" stroke="#f3e8ff" stroke-width="1.8" stroke-linecap="round"/>
+                            <!-- Letras IA no centro -->
+                            <text x="16" y="19.5" text-anchor="middle" fill="currentColor" font-size="9.5" font-weight="800" font-family="Inter, sans-serif" letter-spacing="0.4">IA</text>
+                        </svg>
+                   </span>`
+                : `<span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full border bg-accent/15 text-accent border-accent/30">Padrão</span>`;
 
-            const ca = document.getElementById('content-area');
-            ca.className = 'max-w-3xl mx-auto w-full transition-all duration-300';
-            ca.innerHTML = `
-                <div class="mt-10 animate-fade-in text-center md:text-left">
-                    <h1 class="text-2xl md:text-3xl font-bold title-gradient mb-4">Arsenal De Ferramentas.</h1>
-                    <p class="text-muted mb-10 max-w-xl">Bem-vindo à Nave-Mãe Crônicas Estelares.</p>
-                    
-                    <!-- Categoria: IA / API -->
+            return `
+                <a href="#${t.id}" onclick="handleToolClick(event, '${t.id}')" class="cursor-pointer bg-surface hover-surface border ${borderClass} p-6 rounded-2xl group transition-all duration-300 hover:-translate-y-1 relative overflow-hidden flex flex-col">
+                    <div class="absolute inset-0 bg-gradient-to-br ${gradientClass} to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                    <div class="flex items-start justify-between mb-4 relative z-10">
+                        <div class="bg-[var(--bg-color)] w-12 h-12 rounded-full flex items-center justify-center ${iconColorClass} transition-colors">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="${t.icon}"></path></svg>
+                        </div>
+                        ${badgeHtml}
+                    </div>
+                    <div class="flex items-center justify-between gap-2 mb-2 relative z-10">
+                        <h3 class="font-bold text-lg">${t.title}</h3>
+                        <svg class="w-4 h-4 text-muted opacity-60 group-hover:opacity-100 group-hover:translate-x-1 transition-all flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"></path></svg>
+                    </div>
+                    <p class="text-xs text-muted leading-relaxed relative z-10">${t.desc}</p>
+                </a>
+            `;
+        }
+
+        function updateHomeGrid() {
+            const q = homeQuery.trim().toLowerCase();
+            const matches = (t) => !q || t.title.toLowerCase().includes(q) || t.desc.toLowerCase().includes(q);
+
+            const apiTools = (homeFilter === 'all' || homeFilter === 'api') ? tools.filter(t => t.category === 'api' && matches(t)) : [];
+            const standardTools = (homeFilter === 'all' || homeFilter === 'standard') ? tools.filter(t => t.category === 'standard' && matches(t)) : [];
+
+            const gridContainer = document.getElementById('home-tools-container');
+            if (!gridContainer) return;
+
+            if (apiTools.length === 0 && standardTools.length === 0) {
+                gridContainer.innerHTML = `<p class="text-sm text-muted py-8 text-center bg-surface rounded-2xl border border-custom">Nenhuma ferramenta encontrada para "${homeQuery}".</p>`;
+                return;
+            }
+
+            let html = '';
+            if (apiTools.length > 0) {
+                html += `
                     <div class="mb-8">
                         <h2 class="text-lg font-bold flex items-center gap-2 mb-4 text-apiAccent">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
                             Módulos de IA
                         </h2>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            ${apiTools.map(t => `
-                                <a onclick="handleToolClick(event, '${t.id}')" class="cursor-pointer bg-surface hover-surface border border-apiAccent/40 shadow-[0_0_15px_rgba(168,85,247,0.15)] p-6 rounded-2xl group transition-all duration-300 hover:-translate-y-1 relative overflow-hidden">
-                                    <div class="absolute inset-0 bg-gradient-to-br from-apiAccent/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
-                                    <div class="bg-[var(--bg-color)] w-12 h-12 rounded-full flex items-center justify-center mb-4 text-apiAccent transition-colors relative z-10">
-                                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="${t.icon}"></path></svg>
-                                    </div>
-                                    <h3 class="font-bold text-lg mb-2 relative z-10">${t.title}</h3>
-                                    <p class="text-xs text-muted leading-relaxed relative z-10">${t.desc}</p>
-                                </a>
-                            `).join('')}
-                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">${apiTools.map(renderCard).join('')}</div>
                     </div>
-
-                    <!-- Categoria: Padrão -->
+                `;
+            }
+            if (standardTools.length > 0) {
+                html += `
                     <div>
                         <h2 class="text-lg font-bold flex items-center gap-2 mb-4 text-[var(--text-main)]">
                             <svg class="w-5 h-5 text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path></svg>
                             Módulos Padrão
                         </h2>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            ${standardTools.map(t => `
-                                <a onclick="handleToolClick(event, '${t.id}')" class="cursor-pointer bg-surface hover-surface border border-accent/40 shadow-[0_0_15px_rgba(0,242,254,0.15)] p-6 rounded-2xl group transition-all duration-300 hover:-translate-y-1 relative overflow-hidden">
-                                    <div class="absolute inset-0 bg-gradient-to-br from-accent/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
-                                    <div class="bg-[var(--bg-color)] w-12 h-12 rounded-full flex items-center justify-center mb-4 text-accent transition-colors relative z-10">
-                                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="${t.icon}"></path></svg>
-                                    </div>
-                                    <h3 class="font-bold text-lg mb-2 relative z-10">${t.title}</h3>
-                                    <p class="text-xs text-muted leading-relaxed relative z-10">${t.desc}</p>
-                                </a>
-                            `).join('')}
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">${standardTools.map(renderCard).join('')}</div>
+                    </div>
+                `;
+            }
+            gridContainer.innerHTML = html;
+        }
+
+        function setHomeFilter(filter) {
+            homeFilter = filter;
+            document.querySelectorAll('[data-filter-btn]').forEach(btn => {
+                const isSelected = btn.dataset.filterBtn === filter;
+                btn.className = isSelected
+                    ? 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-accent/20 text-[var(--text-main)] border border-accent/50 transition-all'
+                    : 'px-3 py-1.5 rounded-lg text-xs font-medium bg-surface hover-surface text-muted border border-custom transition-all';
+            });
+            updateHomeGrid();
+        }
+
+        function renderHome() {
+            setActiveSidebarItem(null);
+            if (window.location.hash) {
+                history.replaceState(null, '', window.location.pathname + window.location.search);
+            }
+
+            const scrollArea = document.getElementById('scroll-area');
+            scrollArea.className = 'flex-1 overflow-y-auto pb-20 pt-6 px-4 scroll-smooth home-nebula-glow';
+            
+            const footer = document.getElementById('footer');
+            if(footer) footer.style.display = 'block';
+
+            const ca = document.getElementById('content-area');
+            ca.className = 'max-w-5xl mx-auto w-full transition-all duration-300';
+            ca.innerHTML = `
+                <div class="mt-8 animate-fade-in text-center md:text-left">
+                    <h1 class="text-2xl md:text-3xl font-bold title-gradient mb-3">Arsenal De Ferramentas.</h1>
+                    <p class="text-muted mb-5 max-w-xl">Bem-vindo à Nave-Mãe Crônicas Estelares.</p>
+
+                    <!-- Fluxo de Produção -->
+                    <div class="flex flex-wrap items-center justify-center md:justify-start gap-2 mb-6 text-[11px] text-muted">
+                        <span class="px-2.5 py-1 rounded-full bg-surface border border-custom">1. Roteiro</span>
+                        <span>→</span>
+                        <span class="px-2.5 py-1 rounded-full bg-surface border border-custom">2. Prompts</span>
+                        <span>→</span>
+                        <span class="px-2.5 py-1 rounded-full bg-surface border border-custom">3. Áudio &amp; Legenda</span>
+                    </div>
+
+                    <!-- Busca e Filtros -->
+                    <div class="flex flex-col sm:flex-row gap-3 mb-8 items-stretch sm:items-center justify-between">
+                        <div class="relative flex-1 max-w-sm">
+                            <svg class="w-4 h-4 text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+                            <input id="home-search" type="search" placeholder="Buscar ferramenta..." aria-label="Buscar ferramenta" class="w-full pl-9 pr-3 py-2 rounded-xl bg-surface border border-custom text-sm text-[var(--text-main)] placeholder:text-[var(--text-muted)] focus:outline-none focus:border-accent/60 transition-colors" />
+                        </div>
+                        <div class="flex items-center justify-center gap-2">
+                            <button type="button" data-filter-btn="all" onclick="setHomeFilter('all')">Todos</button>
+                            <button type="button" data-filter-btn="api" onclick="setHomeFilter('api')">IA</button>
+                            <button type="button" data-filter-btn="standard" onclick="setHomeFilter('standard')">Padrão</button>
                         </div>
                     </div>
+
+                    <div id="home-tools-container"></div>
                 </div>
             `;
+
+            const searchInput = document.getElementById('home-search');
+            searchInput.value = homeQuery;
+            searchInput.addEventListener('input', (e) => {
+                homeQuery = e.target.value;
+                updateHomeGrid();
+            });
+            setHomeFilter(homeFilter);
+        }
+
+        function hideIframeLoader() {
+            const loader = document.getElementById('iframe-loader');
+            if (loader) loader.style.display = 'none';
         }
 
         function renderTool(id) {
             const t = tools.find(x => x.id === id) || extraPages[id];
+            if (!t) {
+                renderHome();
+                return;
+            }
+
+            if (window.location.hash !== '#' + id) {
+                history.replaceState(null, '', '#' + id);
+            }
+
+            lastHeight = 0;
+            setActiveSidebarItem(id);
             
             const isApi = t.category === 'api';
             const colorClass = isApi ? 'text-apiAccent' : 'text-accent';
@@ -413,18 +567,27 @@
             ca.innerHTML = `
                 <div class="w-full px-4 py-1.5 border-b border-custom bg-surface flex items-center justify-between animate-fade-in sticky top-0 z-20 shadow-sm shrink-0">
                     <div class="flex items-center gap-2.5">
+                        <button type="button" onclick="renderHome()" aria-label="Voltar ao painel inicial" title="Voltar ao Painel" class="p-1.5 -ml-1 rounded-full hover-surface text-muted hover:text-[var(--text-main)] transition-colors">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"></path></svg>
+                        </button>
                         <div class="w-6 h-6 rounded-full ${bgClass} flex items-center justify-center ${colorClass}">
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="${t.icon}"></path></svg>
                         </div>
                         <h2 class="text-xs md:text-sm font-bold tracking-wide">${t.title}</h2>
                     </div>
                     ${!isApi ? `
-                    <a href="${t.url}" target="_blank" class="p-1.5 rounded-full hover-surface text-muted transition-colors" title="Abrir em Nova Aba">
+                    <a href="${t.url}" target="_blank" rel="noopener noreferrer" aria-label="Abrir em Nova Aba" class="p-1.5 rounded-full hover-surface text-muted transition-colors" title="Abrir em Nova Aba">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
                     </a>
                     ` : ''}
                 </div>
-                <iframe id="tool-iframe" src="${t.url}" onload="syncIframeTheme(this)" class="${iframeClass}" allow="clipboard-read; clipboard-write; downloads" scrolling="${isApi ? 'auto' : 'no'}"></iframe>
+                <div class="relative ${isApi ? 'flex-1 flex flex-col' : 'w-full'}">
+                    <div id="iframe-loader" class="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-[var(--bg-color)] z-10 pointer-events-none min-h-[16rem]">
+                        <div class="w-8 h-8 rounded-full border-2 border-custom border-t-accent animate-spin"></div>
+                        <span class="text-xs text-muted">Carregando módulo...</span>
+                    </div>
+                    <iframe id="tool-iframe" src="${t.url}" onload="hideIframeLoader(); syncIframeTheme(this)" class="${iframeClass}" allow="clipboard-read; clipboard-write" scrolling="${isApi ? 'auto' : 'no'}"></iframe>
+                </div>
             `;
             
             if (!isApi) {
@@ -434,11 +597,13 @@
 
         function syncIframeTheme(f) {
             if(f && f.contentWindow) {
+                let targetOrigin = '*';
+                try { targetOrigin = new URL(f.src).origin; } catch {}
                 f.contentWindow.postMessage({ 
                     action: 'setTheme', 
                     theme: body.classList.contains('light-theme') ? 'light' : 'dark', 
                     isPortal: true 
-                }, '*');
+                }, targetOrigin);
             }
         }
 
@@ -446,7 +611,8 @@
 
         let lastHeight = 0;
         window.addEventListener('message', (e) => {
-            if (e.data?.action === 'resizeIframe' && e.data.height) {
+            if (!allowedOrigins.has(e.origin)) return;
+            if (e.data?.action === 'resizeIframe' && typeof e.data.height === 'number' && Number.isFinite(e.data.height) && e.data.height > 0) {
                 const f = document.getElementById('tool-iframe');
                 if (f && f.getAttribute('scrolling') === 'no') {
                     if (Math.abs(lastHeight - e.data.height) > 20) {
@@ -457,7 +623,17 @@
             }
         });
 
-        renderHome();
+        function loadFromHash() {
+            const id = window.location.hash.slice(1);
+            if (id && (tools.some(x => x.id === id) || extraPages[id])) {
+                renderTool(id);
+            } else {
+                renderHome();
+            }
+        }
+
+        window.addEventListener('hashchange', loadFromHash);
+        loadFromHash();
     </script>
 </body>
 </html>
